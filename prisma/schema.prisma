@@ -1,0 +1,30 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Reminder {
+  id        String   @id @default(cuid())
+  phone     String
+  text      String
+  remindAt  DateTime
+  done      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([phone, done])
+  @@index([remindAt, done])
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  phone     String
+  content   String
+  tags      String[] @default([])
+  createdAt DateTime @default(now())
+
+  @@index([phone])
+}

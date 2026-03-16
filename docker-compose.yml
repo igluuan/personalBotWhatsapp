@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: wa-assistant-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: wa_assistant
+      POSTGRES_USER: wa_user
+      POSTGRES_PASSWORD: wa_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wa_user -d wa_assistant"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: wa-assistant
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://wa_user:wa_password@postgres:5432/wa_assistant
+      NODE_ENV: production
+      LOG_LEVEL: info
+    volumes:
+      - ./auth_info:/app/auth_info
+
+volumes:
+  postgres_data:
